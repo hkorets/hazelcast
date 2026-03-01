@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  hz1:
+    image: hazelcast/hazelcast:5.3
+    container_name: hz1
+    environment:
+      - HZ_CLUSTERNAME=dev
+      - HZ_NETWORK_JOIN_MULTICAST_ENABLED=false
+      - HZ_NETWORK_JOIN_TCPIP_ENABLED=true
+      - HZ_NETWORK_JOIN_TCPIP_MEMBERS=hz1:5701,hz2:5701,hz3:5701
+    volumes:
+      - ./config/hazelcast.yaml:/opt/hazelcast/config/hazelcast.yaml
+    ports:
+      - "5701:5701"
+    networks:
+      - hz-net
+
+  hz2:
+    image: hazelcast/hazelcast:5.3
+    container_name: hz2
+    environment:
+      - HZ_CLUSTERNAME=dev
+      - HZ_NETWORK_JOIN_MULTICAST_ENABLED=false
+      - HZ_NETWORK_JOIN_TCPIP_ENABLED=true
+      - HZ_NETWORK_JOIN_TCPIP_MEMBERS=hz1:5701,hz2:5701,hz3:5701
+    volumes:
+      - ./config/hazelcast.yaml:/opt/hazelcast/config/hazelcast.yaml
+    ports:
+      - "5702:5701"
+    networks:
+      - hz-net
+
+  hz3:
+    image: hazelcast/hazelcast:5.3
+    container_name: hz3
+    environment:
+      - HZ_CLUSTERNAME=dev
+      - HZ_NETWORK_JOIN_MULTICAST_ENABLED=false
+      - HZ_NETWORK_JOIN_TCPIP_ENABLED=true
+      - HZ_NETWORK_JOIN_TCPIP_MEMBERS=hz1:5701,hz2:5701,hz3:5701
+    volumes:
+      - ./config/hazelcast.yaml:/opt/hazelcast/config/hazelcast.yaml
+    ports:
+      - "5703:5701"
+    networks:
+      - hz-net
+
+  management-center:
+    image: hazelcast/management-center:5.3
+    container_name: hz-mc
+    environment:
+      - MC_DEFAULT_CLUSTER_MEMBERS=hz1:5701
+      - MC_DEFAULT_CLUSTER_NAME=dev
+      - MC_INIT_CMD=./bin/mc-conf.sh cluster add --lenient=true -H /data -cn dev -ma hz1:5701
+    ports:
+      - "8080:8080"
+    networks:
+      - hz-net
+
+networks:
+  hz-net:
+    driver: bridge
